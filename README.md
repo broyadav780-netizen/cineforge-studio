@@ -36,6 +36,7 @@ CineForge transforms screenplay text into a clear, editable production-planning 
 git clone https://github.com/broyadav780-netizen/cineforge-studio.git
 cd cineforge-studio
 npm test
+npm run check
 npm start
 ```
 
@@ -121,9 +122,7 @@ render.yaml      Render Blueprint
 
 ```bash
 npm test
-node --check server.mjs
-node --check src/planner.mjs
-node --check public/app.js
+npm run check
 ```
 
 GitHub Actions runs `npm test` on every push and pull request.
