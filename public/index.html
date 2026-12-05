@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#0b0d12">
   <meta name="description" content="CineForge turns a screenplay into a practical, shot-ready production plan with original fictional character bibles and continuity notes.">
   <title>CineForge — Production Studio</title>
-  <link rel="icon" href="/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css">
-  <script src="/app.js" defer></script>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -28,7 +28,7 @@
           <label class="field-label script-label" for="script">Screenplay <span id="char-count">0 / 100,000</span></label><textarea id="script" name="script" minlength="30" maxlength="100000" placeholder="Paste your screenplay here…&#10;&#10;INT. SMALL KITCHEN - NIGHT&#10;Rain taps at the window. MAYA sets two cups on the table.&#10;&#10;MAYA&#10;You came back.&#10;&#10;ARUN&#10;I said I would." required></textarea>
           <p class="format-hint"><span class="hint-icon">↳</span> Use screenplay scene headings like <code>INT. KITCHEN - NIGHT</code> and character cues in uppercase for the best breakdown.</p>
           <label class="field-label" for="notes">Director’s notes <span>optional</span></label><textarea id="notes" class="notes-input" maxlength="2000" placeholder="Visual references, constraints, must-have moments…"></textarea>
-          <div class="privacy-note"><span class="lock-icon">▣</span><span>Your script is processed by this app’s backend. Configure a private deployment before using confidential material.</span></div>
+          <div class="privacy-note"><span class="lock-icon">▣</span><span>Checking whether this is the browser-only demo or a connected server. Review the mode shown here before submitting sensitive material.</span></div>
           <button id="generate-button" class="primary-button" type="submit"><span>Build production plan</span><span aria-hidden="true">↗</span></button>
           <p class="form-error" id="form-error" role="alert" hidden></p>
         </form>
@@ -48,5 +48,6 @@
   </div>
 </body>
 </html>
+
 
 

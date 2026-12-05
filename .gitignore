@@ -3,7 +3,9 @@
 !.env.example
 node_modules/
 coverage/
+public/local-planner.mjs
 .DS_Store
 npm-debug.log*
+
 
 

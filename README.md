@@ -6,7 +6,7 @@
 
 An AI-assisted pre-production workspace for scene breakdowns, original fictional character bibles, location planning, shot lists, and continuity review.
 
-[Open the repository](https://github.com/broyadav780-netizen/cineforge-studio) · [Run locally](#quick-start) · [Deploy a live instance](#deploy-a-live-instance) · [Architecture](docs/ARCHITECTURE.md)
+[Open the repository](https://github.com/broyadav780-netizen/cineforge-studio) · [Run the browser demo](https://broyadav780-netizen.github.io/cineforge-studio/) · [Run locally](#quick-start) · [Deploy the full service](#deploy-a-live-instance) · [Architecture](docs/ARCHITECTURE.md)
 
 ![CI](https://github.com/broyadav780-netizen/cineforge-studio/actions/workflows/ci.yml/badge.svg) ![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-43853d?logo=node.js&logoColor=white) ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
@@ -15,6 +15,8 @@ An AI-assisted pre-production workspace for scene breakdowns, original fictional
 ---
 
 ## Product overview
+
+**Live demo:** [broyadav780-netizen.github.io/cineforge-studio](https://broyadav780-netizen.github.io/cineforge-studio/). The GitHub Pages demo uses the structured planner entirely in your browser; screenplay text is not sent to a backend. The full Node service and optional server-configured AI mode are available when run locally or deployed separately.
 
 CineForge transforms screenplay text into a clear, editable production-planning document. The responsive studio gives the creative team four focused views: scene coverage, cast bibles, location planning, and continuity review. The result can be exported as Markdown for a production hand-off.
 
@@ -56,11 +58,11 @@ The UI identifies AI-assisted mode and discloses that the screenplay is sent to 
 
 ## Deploy a live instance
 
-Use the Render Blueprint included in [`render.yaml`](render.yaml):
+Use the Render Blueprint included in [`render.yaml`](render.yaml) for the full Node service:
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/broyadav780-netizen/cineforge-studio)
 
-The blueprint runs the Node service, checks `/api/health`, and keeps local structured mode available without an API key. Add `OPENAI_API_KEY` as a server-side secret in the hosting dashboard only if you want AI-assisted generation. Review the host’s current plan and resource limits before deploying. The hosted instance will be public; do not use it with confidential scripts unless you have reviewed access and privacy controls.
+The blueprint runs the Node service, checks `/api/health`, and keeps local structured mode available without an API key. Add `OPENAI_API_KEY` as a server-side secret in the hosting dashboard only if you want AI-assisted generation. Review the host’s current plan and resource limits before deploying. The hosted instance will be public; do not use it with confidential scripts unless you have reviewed access and privacy controls. GitHub Pages provides the browser-only demo and does not require this service.
 
 ## API
 
@@ -134,4 +136,5 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. For vulne
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
 

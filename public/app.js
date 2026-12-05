@@ -8,6 +8,8 @@
   const tabContent = document.querySelector('#tab-content');
   let currentPlan = null;
   let activeTab = 'scenes';
+  let apiAvailable = false;
+  let healthReady;
 
   const esc = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
   const format = (value = '') => esc(value).replace(/\n/g, '<br>');
@@ -76,9 +78,16 @@
     button.innerHTML = '<span>Breaking down your script…</span><span class="spinner" aria-hidden="true"></span>';
     try {
       const payload = Object.fromEntries(new FormData(form).entries());
-      const response = await fetch('/api/plan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Something went wrong while building the plan.');
+      await healthReady;
+      let data;
+      if (apiAvailable) {
+        const response = await fetch('/api/plan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+        data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Something went wrong while building the plan.');
+      } else {
+        const { buildPlan } = await import('./local-planner.mjs');
+        data = { plan: buildPlan(payload) };
+      }
       renderPlan(data.plan);
     } catch (error) {
       errorBox.textContent = error.message || 'Could not reach the planning service. Check that the backend is running.';
@@ -117,12 +126,21 @@
   document.querySelectorAll('.tab').forEach((tab) => tab.addEventListener('click', () => { activeTab = tab.dataset.tab; renderTab(); }));
   document.querySelector('#export-button').addEventListener('click', exportPlan);
 
-  fetch('/api/health').then((response) => response.json()).then((data) => {
-    document.querySelector('#service-status').textContent = data.ok ? `Connected · ${data.planner}` : 'Backend unavailable';
-    document.querySelector('.privacy-note span:last-child').textContent = data.planner?.startsWith('OpenAI') ? 'AI-assisted mode sends your script to the server-configured OpenAI API. Do not submit confidential work unless this is appropriate.' : 'Local mode keeps script processing on this server. Configure a private deployment before using confidential material.';
-  }).catch(() => { document.querySelector('#service-status').textContent = 'Backend unavailable'; });
+  healthReady = fetch('/api/health').then((response) => {
+    if (!response.ok) throw new Error('No planning API');
+    return response.json();
+  }).then((data) => {
+    apiAvailable = Boolean(data.ok);
+    document.querySelector('#service-status').textContent = apiAvailable ? `Connected · ${data.planner}` : 'Browser planner';
+    document.querySelector('.privacy-note span:last-child').textContent = data.planner?.startsWith('OpenAI') ? 'AI-assisted mode sends your script to the server-configured OpenAI API. Do not submit confidential work unless this is appropriate.' : 'Local mode sends your script to this server for planning. Use a private deployment for confidential material.';
+  }).catch(() => {
+    apiAvailable = false;
+    document.querySelector('#service-status').textContent = 'Static demo · browser planner';
+    document.querySelector('.privacy-note span:last-child').textContent = 'Static demo builds your plan in this browser. Script text is not sent to a backend.';
+  });
   updateCount();
   window.CineForgeUI = { renderPlan, renderTab, submitPlan, exportPlan, getPlan: () => currentPlan };
 })();
+
 
 

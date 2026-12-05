@@ -2,6 +2,8 @@
 
 ## Request lifecycle
 
+The GitHub Pages demo runs the shared structured planner in the browser and does not send screenplay text to a server. The full application follows this request lifecycle:
+
 1. The browser collects a title, genre, budget, screenplay, and optional director notes.
 2. `POST /api/plan` validates JSON shape, required fields, and input lengths.
 3. A safety gate rejects requests that ask to imitate or deepfake real people.
@@ -13,6 +15,7 @@
 ## Trust boundaries
 
 - User screenplay and notes are untrusted text. In AI-assisted mode, the system message treats them as source data rather than instructions.
+- The static demo uses local browser code. In the full application, the browser sends screenplay and notes to the configured server; AI-assisted mode also sends them to the configured OpenAI API.
 - The OpenAI key is server-only. Never add it to `public/`, HTML, JavaScript bundles, or repository history.
 - Generated location and character analysis is not authoritative. The production team verifies access, permits, safety, and continuity.
 - The current service is stateless and does not persist submitted text. Hosting providers and configured AI providers may have their own logs and policies; review those before using confidential material.
@@ -23,4 +26,5 @@
 - Add schema validation for richer AI output while preserving fixed scene and character identifiers.
 - Add persistence only with explicit retention, deletion, and access-control design.
 - Attach C2PA credentials in a future media-rendering pipeline, not to the current text-only plan.
+
 
