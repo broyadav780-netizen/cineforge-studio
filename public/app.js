@@ -10,6 +10,7 @@
   let activeTab = 'scenes';
   let apiAvailable = false;
   let healthReady;
+  let databaseAvailable = false;
 
   const esc = (value = '') => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
   const format = (value = '') => esc(value).replace(/\n/g, '<br>');
@@ -61,7 +62,64 @@
     document.querySelector('#location-count').textContent = plan.locations.length;
     document.querySelector('#provenance-content').innerHTML = `<p><b>${esc(plan.provenance.label)}</b></p><p>${esc(plan.provenance.standard)}</p><p>${esc(plan.provenance.note)}</p><p class="provenance-stamp">${esc(plan.provenance.generator)} · ${esc(new Date(plan.provenance.createdAt).toLocaleString())}</p>`;
     renderTab();
+    document.querySelector('#save-plan-button').disabled = !databaseAvailable;
     results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function databaseHeaders(extra = {}) {
+    return { ...extra, authorization: `Bearer ${document.querySelector('#database-key').value.trim()}` };
+  }
+
+  async function databaseRequest(path, options = {}) {
+    const response = await fetch(path, { ...options, headers: databaseHeaders(options.headers || {}) });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Database request failed.');
+    return data;
+  }
+
+  async function refreshSavedPlans() {
+    const data = await databaseRequest('/api/projects');
+    const select = document.querySelector('#saved-plans');
+    select.innerHTML = '<option value="">Choose a saved plan</option>' + data.projects.map((project) => `<option value="${esc(project.id)}">${esc(project.title)} · ${esc(new Date(project.created_at).toLocaleDateString())}</option>`).join('');
+    document.querySelector('#database-status').textContent = `${data.projects.length} saved plan${data.projects.length === 1 ? '' : 's'} available (most recent 50).`;
+    updateSavedSelection();
+  }
+
+  function updateSavedSelection() {
+    const selected = Boolean(document.querySelector('#saved-plans').value);
+    document.querySelector('#load-plan-button').disabled = !selected;
+    document.querySelector('#delete-plan-button').disabled = !selected;
+  }
+
+  async function withDatabaseFeedback(action) {
+    const status = document.querySelector('#database-status');
+    try { await action(); }
+    catch (error) { status.textContent = error.message || 'Database request failed.'; }
+  }
+
+  async function saveCurrentPlan() {
+    if (!currentPlan) return;
+    const data = await databaseRequest('/api/projects', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ plan: currentPlan }) });
+    document.querySelector('#database-status').textContent = `Saved “${data.project.title}” to the connected database.`;
+    await refreshSavedPlans();
+    document.querySelector('#saved-plans').value = data.project.id;
+    updateSavedSelection();
+  }
+
+  async function loadSavedPlan() {
+    const id = document.querySelector('#saved-plans').value;
+    if (!id) return;
+    const data = await databaseRequest(`/api/projects/${encodeURIComponent(id)}`);
+    renderPlan(data.project.plan);
+    document.querySelector('#database-status').textContent = `Loaded “${data.project.title}”.`;
+  }
+
+  async function deleteSavedPlan() {
+    const select = document.querySelector('#saved-plans');
+    if (!select.value || !confirm('Permanently delete this saved plan from the database?')) return;
+    await databaseRequest(`/api/projects/${encodeURIComponent(select.value)}`, { method: 'DELETE' });
+    await refreshSavedPlans();
+    document.querySelector('#database-status').textContent = 'Saved plan deleted.';
   }
 
   async function submitPlan(event) {
@@ -125,22 +183,31 @@
   });
   document.querySelectorAll('.tab').forEach((tab) => tab.addEventListener('click', () => { activeTab = tab.dataset.tab; renderTab(); }));
   document.querySelector('#export-button').addEventListener('click', exportPlan);
+  document.querySelector('#save-plan-button').addEventListener('click', () => withDatabaseFeedback(saveCurrentPlan));
+  document.querySelector('#refresh-plans-button').addEventListener('click', () => withDatabaseFeedback(refreshSavedPlans));
+  document.querySelector('#load-plan-button').addEventListener('click', () => withDatabaseFeedback(loadSavedPlan));
+  document.querySelector('#delete-plan-button').addEventListener('click', () => withDatabaseFeedback(deleteSavedPlan));
+  document.querySelector('#saved-plans').addEventListener('change', updateSavedSelection);
 
   healthReady = fetch('/api/health').then((response) => {
     if (!response.ok) throw new Error('No planning API');
     return response.json();
   }).then((data) => {
     apiAvailable = Boolean(data.ok);
+    databaseAvailable = Boolean(data.database);
+    document.querySelector('#database-controls').hidden = !databaseAvailable;
     document.querySelector('#service-status').textContent = apiAvailable ? `Connected · ${data.planner}` : 'Browser planner';
     document.querySelector('.privacy-note span:last-child').textContent = data.planner?.startsWith('OpenAI') ? 'AI-assisted mode sends your script to the server-configured OpenAI API. Do not submit confidential work unless this is appropriate.' : 'Local mode sends your script to this server for planning. Use a private deployment for confidential material.';
   }).catch(() => {
     apiAvailable = false;
+    databaseAvailable = false;
     document.querySelector('#service-status').textContent = 'Static demo · browser planner';
     document.querySelector('.privacy-note span:last-child').textContent = 'Static demo builds your plan in this browser. Script text is not sent to a backend.';
   });
   updateCount();
   window.CineForgeUI = { renderPlan, renderTab, submitPlan, exportPlan, getPlan: () => currentPlan };
 })();
+
 
 
 

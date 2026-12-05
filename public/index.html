@@ -29,6 +29,15 @@
           <p class="format-hint"><span class="hint-icon">↳</span> Use screenplay scene headings like <code>INT. KITCHEN - NIGHT</code> and character cues in uppercase for the best breakdown.</p>
           <label class="field-label" for="notes">Director’s notes <span>optional</span></label><textarea id="notes" class="notes-input" maxlength="2000" placeholder="Visual references, constraints, must-have moments…"></textarea>
           <div class="privacy-note"><span class="lock-icon">▣</span><span>Checking whether this is the browser-only demo or a connected server. Review the mode shown here before submitting sensitive material.</span></div>
+          <section id="database-controls" class="database-panel" hidden aria-label="Saved production plans">
+            <p class="eyebrow">PRIVATE PLAN LIBRARY</p>
+            <label class="field-label" for="database-key">Database access key <span>deployment owner</span></label>
+            <input id="database-key" type="password" autocomplete="current-password" placeholder="Enter the server-configured key">
+            <p class="database-hint">Saved plan documents go to PostgreSQL. The original screenplay field is not stored; generated plan text can contain screenplay-derived excerpts.</p>
+            <div class="database-actions"><button id="save-plan-button" class="quiet-button" type="button" disabled>Save current plan</button><button id="refresh-plans-button" class="quiet-button" type="button">Browse saved plans</button></div>
+            <div class="database-actions"><select id="saved-plans" aria-label="Saved plans"><option value="">No plan selected</option></select><button id="load-plan-button" class="quiet-button" type="button" disabled>Load</button><button id="delete-plan-button" class="quiet-button" type="button" disabled>Delete</button></div>
+            <p id="database-status" class="database-hint" role="status"></p>
+          </section>
           <button id="generate-button" class="primary-button" type="submit"><span>Build production plan</span><span aria-hidden="true">↗</span></button>
           <p class="form-error" id="form-error" role="alert" hidden></p>
         </form>
@@ -48,6 +57,7 @@
   </div>
 </body>
 </html>
+
 
 
 

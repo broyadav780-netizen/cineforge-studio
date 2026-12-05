@@ -3,7 +3,7 @@ services:
     name: cineforge-studio
     runtime: node
     plan: free
-    buildCommand: npm test
+    buildCommand: npm ci && npm test && npm run check
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
@@ -11,5 +11,6 @@ services:
         value: 22
       - key: OPENAI_MODEL
         value: gpt-4.1-mini
+
 
 

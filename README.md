@@ -44,6 +44,27 @@ npm start
 
 Open <http://localhost:3000>, load the sample, and select **Build production plan**. Use the Scenes, Cast, Locations, and Continuity tabs, then export the plan.
 
+## PostgreSQL saved plans
+
+PostgreSQL support is optional. The app runs without a database; with `DATABASE_URL` configured, it creates the `cineforge_plans` table on startup. Users can save, browse, load, and delete plans from the studio. Only the generated plan is stored, not the original screenplay form field; generated plan content can still include excerpts derived from the screenplay. Treat the database accordingly and use a private database for sensitive projects.
+
+Start a local PostgreSQL instance with Docker:
+
+```bash
+docker compose up -d db
+npm ci
+```
+
+In PowerShell, set the local connection and generate a private access key (keep the key out of Git):
+
+```powershell
+$env:DATABASE_URL = "postgresql://cineforge:cineforge@localhost:5432/cineforge"
+$env:CINEFORGE_ACCESS_KEY = (node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))")
+npm start
+```
+
+The access key protects all saved-plan endpoints. Enter it in the **Database access key** field in CineForge. For a hosted deployment, configure `DATABASE_URL` and a random `CINEFORGE_ACCESS_KEY` of at least 32 characters as server-side environment secrets. The Pages demo remains browser-only and does not connect to this database.
+
 ## AI-assisted mode
 
 Without a key, CineForge uses its local structured planner. To enable richer scene-specific writing and location candidates, set `OPENAI_API_KEY` in the server environment. Optionally set `OPENAI_MODEL` (default: `gpt-4.1-mini`). The key is never included in browser code.
@@ -89,6 +110,7 @@ The plan response includes `scenes`, `characters`, `locations`, `consistency`, a
 ```mermaid
 flowchart LR
   Browser[Responsive studio UI] -->|POST /api/plan| API[Node HTTP API]
+  Browser -->|Key-protected save and load| API
   API --> Validate[Input validation and safety gate]
   Validate --> Parser[Screenplay parser]
   Parser --> Planner[Structured plan]
@@ -96,6 +118,7 @@ flowchart LR
   Planner --> Render[Scenes, cast, locations, continuity]
   LLM --> Render
   Render --> Browser
+  API -->|Optional, generated plans only| DB[(PostgreSQL)]
 ```
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for trust boundaries, data flow, and extension points.
@@ -105,6 +128,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for trust boundaries, data flow
 ```text
 public/          Responsive browser application
 src/planner.mjs  Validation, parsing, structured planner, optional AI enrichment
+src/plan-store.mjs PostgreSQL persistence adapter
 server.mjs       HTTP API, static assets, headers, and request limits
 tests/           Node built-in test suite
 docs/            Architecture and operating notes
@@ -127,7 +151,7 @@ npm test
 npm run check
 ```
 
-GitHub Actions runs `npm test` on every push and pull request.
+GitHub Actions runs `npm test` and syntax checks on every push and pull request. The Pages workflow also builds and deploys the browser demo.
 
 ## Contributing and security
 
@@ -136,5 +160,6 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. For vulne
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
 
 
