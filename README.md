@@ -83,7 +83,7 @@ Use the Render Blueprint included in [`render.yaml`](render.yaml) for the full N
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/broyadav780-netizen/cineforge-studio)
 
-The blueprint runs the Node service, checks `/api/health`, and keeps local structured mode available without an API key. Add `OPENAI_API_KEY` as a server-side secret in the hosting dashboard only if you want AI-assisted generation. Review the host’s current plan and resource limits before deploying. The hosted instance will be public; do not use it with confidential scripts unless you have reviewed access and privacy controls. GitHub Pages provides the browser-only demo and does not require this service.
+The blueprint runs the Node service, checks `/api/health`, creates a PostgreSQL database, generates a private `CINEFORGE_ACCESS_KEY`, and connects `DATABASE_URL` to the app. The database is on Render's free plan for preview use; free Postgres expires after 30 days and is not suitable for long-term or production data. Choose a persistent paid database plan in Render if you need durable records. Add `OPENAI_API_KEY` as a server-side secret in the hosting dashboard only if you want AI-assisted generation. The hosted instance will be public; do not use it with confidential scripts unless you have reviewed access and privacy controls. GitHub Pages provides the browser-only demo and does not require this service.
 
 ## API
 
@@ -160,6 +160,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. For vulne
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
 
 
 
