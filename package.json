@@ -1,0 +1,14 @@
+{
+  "name": "cineforge-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A full-stack, AI-ready film pre-production planner with original fictional character bibles and shot-ready scene plans.",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}
+

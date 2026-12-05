@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d12">
+  <meta name="description" content="CineForge turns a screenplay into a practical, shot-ready production plan with original fictional character bibles and continuity notes.">
+  <title>CineForge — Production Studio</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="rail" aria-label="Main navigation">
+      <a class="brand-mark" href="#top" aria-label="CineForge home"><span>CF</span><i></i></a>
+      <nav class="rail-nav"><a class="active" href="#create" aria-label="Create a production plan" title="Create"><span>✳</span></a><a href="#workspace" aria-label="Your production plan" title="Workspace"><span>▤</span></a></nav>
+      <div class="rail-bottom"><span class="avatar" aria-label="Local workspace">CF</span></div>
+    </aside>
+    <main id="top" class="main-area">
+      <header class="topbar"><div class="crumb"><span>CineForge</span><b>/</b><strong>Production studio</strong></div><div class="top-actions"><span class="status-dot"></span><span id="service-status" class="service-status">Local planner ready</span><button id="sample-button" class="quiet-button" type="button">Load sample</button></div></header>
+      <section class="hero" id="create"><div class="hero-copy"><p class="eyebrow"><span class="eyebrow-line"></span> SCRIPT TO SCREEN PLAN</p><h1>Make the next<br>scene <em>real.</em></h1><p class="hero-text">A thoughtful pre-production partner for turning your screenplay into a clear, shoot-ready plan.</p></div><div class="hero-stamp" aria-hidden="true"><div class="stamp-ring">ORIGINAL CAST · PRACTICAL PLAN · HUMAN STORY · </div><div class="stamp-core">CF<span>01</span></div></div></section>
+      <section class="studio-grid">
+        <form id="plan-form" class="input-panel panel">
+          <div class="panel-heading"><div><p class="eyebrow">01 — YOUR MATERIAL</p><h2>Start with the story</h2></div><span class="step-count">01 <i>/</i> 02</span></div>
+          <label class="field-label" for="title">Production title <span>optional</span></label><input id="title" name="title" type="text" maxlength="100" placeholder="e.g. The Last Monsoon">
+          <div class="field-row"><div><label class="field-label" for="genre">Genre <span>required</span></label><select id="genre" name="genre" required><option value="">Choose a tone</option><option>Drama</option><option>Thriller</option><option>Comedy</option><option>Science fiction</option><option>Romance</option><option>Documentary</option><option>Horror</option><option>Adventure</option><option>Other</option></select></div><div><label class="field-label" for="budget">Production budget <span>required</span></label><input id="budget" name="budget" type="text" maxlength="80" placeholder="$25,000 or microbudget" required></div></div>
+          <label class="field-label script-label" for="script">Screenplay <span id="char-count">0 / 100,000</span></label><textarea id="script" name="script" minlength="30" maxlength="100000" placeholder="Paste your screenplay here…&#10;&#10;INT. SMALL KITCHEN - NIGHT&#10;Rain taps at the window. MAYA sets two cups on the table.&#10;&#10;MAYA&#10;You came back.&#10;&#10;ARUN&#10;I said I would." required></textarea>
+          <p class="format-hint"><span class="hint-icon">↳</span> Use screenplay scene headings like <code>INT. KITCHEN - NIGHT</code> and character cues in uppercase for the best breakdown.</p>
+          <label class="field-label" for="notes">Director’s notes <span>optional</span></label><textarea id="notes" class="notes-input" maxlength="2000" placeholder="Visual references, constraints, must-have moments…"></textarea>
+          <div class="privacy-note"><span class="lock-icon">▣</span><span>Your script is processed by this app’s backend. Configure a private deployment before using confidential material.</span></div>
+          <button id="generate-button" class="primary-button" type="submit"><span>Build production plan</span><span aria-hidden="true">↗</span></button>
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+        </form>
+        <section id="workspace" class="output-panel panel" aria-live="polite">
+          <div class="output-empty" id="empty-state"><div class="empty-art"><span class="art-sun"></span><span class="art-horizon"></span><span class="art-frame">01</span><span class="art-grain"></span></div><p class="eyebrow">YOUR PRODUCTION WORKSPACE</p><h2>The first frame<br>is yours.</h2><p>Share a script to see scene breakdowns, original character bibles, location ideas, and a practical shot plan come together.</p><div class="empty-meta"><span>◉ Fictional cast only</span><span>◉ Continuity aware</span></div></div>
+          <div id="results" hidden>
+            <div class="result-head"><div><p class="eyebrow">02 — PRODUCTION BREAKDOWN</p><h2 id="plan-title">Production plan</h2><p id="plan-summary" class="summary-line"></p></div><button id="export-button" class="export-button" type="button">Export <span>↓</span></button></div>
+            <div class="result-meta"><span id="genre-chip" class="chip">GENRE</span><span id="budget-chip" class="chip">BUDGET</span><span class="ai-chip"><i></i> AI-GENERATED PLAN</span></div>
+            <div class="tab-list" role="tablist" aria-label="Production plan sections"><button id="tab-scenes" class="tab active" role="tab" aria-selected="true" aria-controls="tab-content" data-tab="scenes">Scenes <b id="scene-count">0</b></button><button id="tab-characters" class="tab" role="tab" aria-selected="false" aria-controls="tab-content" data-tab="characters">Cast <b id="cast-count">0</b></button><button id="tab-locations" class="tab" role="tab" aria-selected="false" aria-controls="tab-content" data-tab="locations">Locations <b id="location-count">0</b></button><button id="tab-continuity" class="tab" role="tab" aria-selected="false" aria-controls="tab-content" data-tab="continuity">Continuity</button></div>
+            <div id="tab-content" role="tabpanel" aria-labelledby="tab-scenes" class="tab-content"></div>
+            <details class="provenance"><summary><span>AI provenance &amp; safety</span><span class="chevron">⌄</span></summary><div id="provenance-content"></div></details>
+          </div>
+        </section>
+      </section>
+      <footer><span>CineForge <i>·</i> Production planning, with intention.</span><span>Original fictional characters only <b>✳</b></span></footer>
+    </main>
+  </div>
+</body>
+</html>
+
