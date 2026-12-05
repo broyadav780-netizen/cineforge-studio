@@ -24,7 +24,4 @@ databases:
     postgresMajorVersion: '16'
     databaseName: cineforge
     user: cineforge
-
-
-
-
+    ipAllowList: [] # PostgreSQL is reachable only over Render's private network
