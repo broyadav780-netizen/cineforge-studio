@@ -1,32 +1,49 @@
+<div align="center">
+
 # CineForge Studio
 
-CineForge turns screenplay text into a pre-production plan: scene breakdowns, original fictional character bibles, suggested locations, coverage, performance direction, sound notes, continuity checks, and a Markdown export.
+### From screenplay pages to a production-ready plan.
 
-## Features
+An AI-assisted pre-production workspace for scene breakdowns, original fictional character bibles, location planning, shot lists, and continuity review.
 
-- Responsive single-page studio UI with Scenes, Cast, Locations, and Continuity views.
-- Node.js backend with input validation, scene-heading parsing, local structured planning, and an optional OpenAI-assisted planning mode.
-- Original synthetic character descriptions with stable character-bible locks. Requests to imitate real people are rejected.
-- AI-generated labeling and honest provenance. Text plans do not contain rendered media, so C2PA credentials are not falsely claimed; the plan explains where media provenance belongs in a later rendering pipeline.
-- No database or external package dependencies. The app runs locally with Node 20+.
+[Open the repository](https://github.com/broyadav780-netizen/cineforge-studio) · [Run locally](#quick-start) · [Deploy a live instance](#deploy-a-live-instance) · [Architecture](docs/ARCHITECTURE.md)
 
-## Run locally
+![CI](https://github.com/broyadav780-netizen/cineforge-studio/actions/workflows/ci.yml/badge.svg) ![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-43853d?logo=node.js&logoColor=white) ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
-```sh
-node --version
+</div>
+
+---
+
+## Product overview
+
+CineForge transforms screenplay text into a clear, editable production-planning document. The responsive studio gives the creative team four focused views: scene coverage, cast bibles, location planning, and continuity review. The result can be exported as Markdown for a production hand-off.
+
+### What it does
+
+- Parses common screenplay headings and uppercase character cues into ordered scenes and roles.
+- Creates original synthetic cast references with a fixed face, body, voice, and wardrobe lock per character.
+- Builds a per-scene plan with action, mood, lens, angle, movement, performance direction, sound notes, and a visual-generation prompt.
+- Suggests location matches and surfaces permit, sound, crowd, weather, and continuity checks for human verification.
+- Refuses requests to imitate or deepfake real people.
+- Runs in local structured mode without credentials; optionally enriches plans through a server-configured OpenAI API key.
+- Marks plans as AI-generated and clearly states that text output is not a C2PA-signed media asset.
+
+## Quick start
+
+**Requirements:** Node.js 20 or newer. No package installation is needed.
+
+```bash
+git clone https://github.com/broyadav780-netizen/cineforge-studio.git
+cd cineforge-studio
 npm test
 npm start
 ```
 
-Open <http://localhost:3000>.
+Open <http://localhost:3000>, load the sample, and select **Build production plan**. Use the Scenes, Cast, Locations, and Continuity tabs, then export the plan.
 
-## Optional AI-assisted mode
+## AI-assisted mode
 
-By default, screenplay analysis uses the local structured planner. For richer scene-specific writing and location suggestions, provide an OpenAI API key to the server process. The key never belongs in frontend code.
-
-Set `OPENAI_API_KEY` in the environment that launches the server (and optionally `OPENAI_MODEL`). `.env.example` lists the supported variable names. The application intentionally does not read `.env` files itself.
-
-PowerShell example:
+Without a key, CineForge uses its local structured planner. To enable richer scene-specific writing and location candidates, set `OPENAI_API_KEY` in the server environment. Optionally set `OPENAI_MODEL` (default: `gpt-4.1-mini`). The key is never included in browser code.
 
 ```powershell
 $env:OPENAI_API_KEY = "your-server-side-key"
@@ -34,26 +51,86 @@ $env:OPENAI_MODEL = "gpt-4.1-mini"
 npm start
 ```
 
-When AI-assisted mode is enabled, the screenplay is sent to the server-configured OpenAI API; the UI displays this to the user. Provider failures return an error instead of silently switching modes.
+The UI identifies AI-assisted mode and discloses that the screenplay is sent to the configured provider. Provider errors are shown instead of silently changing planner modes.
 
-## Deploy
+## Deploy a live instance
 
-Deploy as a Node.js web service that runs `npm start` and supports Node 20+. Set `PORT` if required by the host. Configure `OPENAI_API_KEY` as a server-side secret if using AI-assisted mode. Use HTTPS, access controls, and a privacy review before accepting confidential scripts. Do not deploy the API key to GitHub Pages or any browser bundle.
+Use the Render Blueprint included in [`render.yaml`](render.yaml):
 
-## Notes and limitations
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/broyadav780-netizen/cineforge-studio)
 
-- Scene parsing follows common screenplay headings such as `INT. ROOM - NIGHT`; scripts without headings become one scene excerpt.
-- In local mode, location suggestions use the named place when known and otherwise require the production team to select a city and scout a suitable permitted equivalent. AI-assisted candidates still require human verification and location access approval.
-- The app generates planning text only. It does not generate video, audio, actor likenesses, or C2PA-signed media.
-- This is a production-planning aid, not a substitute for a production manager, legal review, location scout, script supervisor, or safety coordinator.
+The blueprint runs the Node service, checks `/api/health`, and keeps local structured mode available without an API key. Add `OPENAI_API_KEY` as a server-side secret in the hosting dashboard only if you want AI-assisted generation. Review the host’s current plan and resource limits before deploying. The hosted instance will be public; do not use it with confidential scripts unless you have reviewed access and privacy controls.
 
-## Tests
+## API
 
-```sh
-npm test
+| Method | Route | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | Readiness, planner mode, and service version |
+| `POST` | `/api/plan` | Validate input and build the production plan |
+
+Example request:
+
+```json
+{
+  "title": "The Return",
+  "genre": "Drama",
+  "budget": "Microbudget",
+  "script": "INT. CAFE - NIGHT\\nRain taps against the window.\\n\\nMAYA\\nYou came back."
+}
 ```
 
-Tests cover validation, scene parsing, character extraction, local plan construction, stable character locks, safety refusal, OpenAI response merging/error behavior, API health and plan routes, malformed requests, static asset serving, and 404 handling.
+The plan response includes `scenes`, `characters`, `locations`, `consistency`, and `provenance`. Validation errors use a 4xx status; unsafe real-person imitation requests return `422`.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Browser[Responsive studio UI] -->|POST /api/plan| API[Node HTTP API]
+  API --> Validate[Input validation and safety gate]
+  Validate --> Parser[Screenplay parser]
+  Parser --> Planner[Structured plan]
+  Planner -->|Optional server key| LLM[OpenAI API]
+  Planner --> Render[Scenes, cast, locations, continuity]
+  LLM --> Render
+  Render --> Browser
+```
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for trust boundaries, data flow, and extension points.
+
+## Project layout
+
+```text
+public/          Responsive browser application
+src/planner.mjs  Validation, parsing, structured planner, optional AI enrichment
+server.mjs       HTTP API, static assets, headers, and request limits
+tests/           Node built-in test suite
+docs/            Architecture and operating notes
+.github/         CI workflow
+render.yaml      Render Blueprint
+```
+
+## Engineering notes
+
+- No database is configured; screenplay data is processed per request and is not saved by the app.
+- The API applies an in-memory per-IP request limit and security headers. For a high-traffic or sensitive deployment, add durable rate limiting, authentication, and a reviewed data-retention policy.
+- The default planner uses transparent heuristic breakdowns. It does not claim that inferred personality, relationships, locations, or production logistics are verified facts.
+- A valid C2PA credential can only be attached to rendered media by the media-generation pipeline; CineForge produces planning text and does not claim signed provenance.
+- Location candidates, permits, property releases, crowd levels, and sound conditions must be verified by the production team.
+
+## Quality checks
+
+```bash
+npm test
+node --check server.mjs
+node --check src/planner.mjs
+node --check public/app.js
+```
+
+GitHub Actions runs `npm test` on every push and pull request.
+
+## Contributing and security
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. For vulnerability reports, follow [SECURITY.md](SECURITY.md). Please do not include private screenplays, API keys, or personal data in issues.
 
 ## License
 

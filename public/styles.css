@@ -4,3 +4,4 @@
 @media(max-width:500px){.main-area{padding:0 13px}.topbar{height:56px}.hero{min-height:220px}.hero h1{font-size:49px}.hero-stamp{height:80px;width:80px;margin-right:0}.stamp-ring{inset:5px;font-size:5px}.stamp-core{height:43px;width:43px;font-size:20px}.stamp-core span{font-size:6px;margin-left:-12px;margin-top:-25px}.input-panel,.output-panel{padding:16px}.field-row{gap:8px}.scene-two-col,.character-grid{grid-template-columns:1fr}.location-card{grid-template-columns:86px 1fr}.location-art{min-height:200px;padding:8px}.location-copy{padding:10px}.tab-list{gap:14px}footer{font-size:8px}.hero-text{max-width:260px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+
