@@ -8,6 +8,8 @@ An AI-assisted pre-production workspace for scene breakdowns, original fictional
 
 [Open the repository](https://github.com/broyadav780-netizen/cineforge-studio) · [Run the browser demo](https://broyadav780-netizen.github.io/cineforge-studio/) · [Run locally](#quick-start) · [Deploy the full service](#deploy-a-live-instance) · [Architecture](docs/ARCHITECTURE.md)
 
+**Test on a phone or laptop:** [Open the live browser demo](https://broyadav780-netizen.github.io/cineforge-studio/). The static demo needs no account and keeps screenplay text in the browser.
+
 ![CI](https://github.com/broyadav780-netizen/cineforge-studio/actions/workflows/ci.yml/badge.svg) ![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-43853d?logo=node.js&logoColor=white) ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
 </div>
