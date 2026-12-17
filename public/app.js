@@ -4,6 +4,10 @@
   const count = document.querySelector('#char-count');
   const button = document.querySelector('#generate-button');
   const errorBox = document.querySelector('#form-error');
+  const saveDraftToggle = document.querySelector('#save-draft');
+  const draftStatus = document.querySelector('#draft-status');
+  const draftKey = 'cineforge-screenplay-draft-v1';
+  let draftTimer;
   const results = document.querySelector('#results');
   const tabContent = document.querySelector('#tab-content');
   let currentPlan = null;
@@ -17,6 +21,46 @@
   const empty = (value, fallback = 'Not specified') => value ? esc(value) : fallback;
 
   function updateCount() { count.textContent = `${scriptInput.value.length.toLocaleString()} / 100,000`; }
+
+  function saveDraft() {
+    clearTimeout(draftTimer);
+    if (!saveDraftToggle.checked) {
+      try { localStorage.removeItem(draftKey); draftStatus.textContent = 'Device draft removed.'; }
+      catch { draftStatus.textContent = 'Browser storage is unavailable; no device draft was saved.'; }
+      return;
+    }
+    const fields = Object.fromEntries(['title', 'genre', 'budget', 'script', 'notes'].map((id) => [id, document.querySelector(`#${id}`).value]));
+    try {
+      localStorage.setItem(draftKey, JSON.stringify({ version: 1, updatedAt: new Date().toISOString(), fields }));
+      draftStatus.textContent = `Draft saved on this device at ${new Date().toLocaleTimeString()}.`;
+    } catch {
+      draftStatus.textContent = 'Could not save this draft. Check available browser storage.';
+    }
+  }
+
+  function scheduleDraftSave() {
+    if (!saveDraftToggle.checked) return;
+    clearTimeout(draftTimer);
+    draftStatus.textContent = 'Saving draft…';
+    draftTimer = setTimeout(saveDraft, 500);
+  }
+
+  function restoreDraft() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(draftKey) || 'null');
+      if (!saved || saved.version !== 1 || !saved.fields || typeof saved.fields !== 'object' || Array.isArray(saved.fields)) return;
+      const limits = { title: 100, genre: 80, budget: 80, script: 100_000, notes: 2_000 };
+      for (const [id, max] of Object.entries(limits)) {
+        const value = saved.fields[id];
+        if (typeof value === 'string' && value.length <= max) document.querySelector(`#${id}`).value = value;
+      }
+      saveDraftToggle.checked = true;
+      updateCount();
+      draftStatus.textContent = 'Saved device draft restored. It stays in this browser until you remove it.';
+    } catch {
+      draftStatus.textContent = 'A saved device draft could not be read.';
+    }
+  }
 
   function renderScenes(plan) {
     return plan.scenes.map((scene) => `<article class="scene-card"><div class="scene-card-top"><span class="scene-index">SCENE ${String(scene.number).padStart(2, '0')}</span><span class="scene-time">${esc(scene.time)}</span></div><h3>${esc(scene.heading)}</h3><p class="scene-action">${format(scene.action)}</p><div class="scene-tags">${scene.characters.map((name) => `<span>${esc(name)}</span>`).join('')}<span>${esc(scene.mood)}</span></div><div class="detail-block"><h4>Coverage plan</h4><div class="shot-list">${scene.shots.map((shot) => `<div class="shot-row"><span>${esc(shot.setup)}</span><div><b>${esc(shot.angle)}</b><small>${esc(shot.lens)} · ${esc(shot.movement)}</small></div><p>${esc(shot.purpose)}</p></div>`).join('')}</div></div><div class="scene-two-col"><div class="detail-block"><h4>Performance direction</h4>${scene.dialogueDirection.map((line) => `<p class="small-copy"><b>${esc(line.character)}</b> — ${esc(line.direction)}</p>`).join('')}</div><div class="detail-block"><h4>Wardrobe &amp; sound</h4><p class="small-copy"><b>Wardrobe</b> — ${esc(scene.wardrobe)}</p><p class="small-copy"><b>Sound</b> — ${esc(scene.sound)}</p></div></div><details class="prompt-details"><summary>View generation prompt</summary><p>${esc(scene.generationPrompt)}</p></details></article>`).join('');
@@ -57,6 +101,7 @@
     document.querySelector('#plan-summary').textContent = plan.summary;
     document.querySelector('#genre-chip').textContent = plan.genre.toUpperCase();
     document.querySelector('#budget-chip').textContent = plan.budget.toUpperCase();
+    document.querySelector('#plan-mode').textContent = plan.mode === 'ai-assisted' ? 'AI-ASSISTED PLAN' : 'STRUCTURED HEURISTIC PLAN';
     document.querySelector('#scene-count').textContent = plan.scenes.length;
     document.querySelector('#cast-count').textContent = plan.characters.length;
     document.querySelector('#location-count').textContent = plan.locations.length;
@@ -158,7 +203,7 @@
 
   function exportPlan() {
     if (!currentPlan) return;
-    const body = `# ${currentPlan.title}\n\n> AI-GENERATED PRODUCTION PLAN · ${currentPlan.genre} · ${currentPlan.budget}\n\n${currentPlan.summary}\n\n## Character Bible\n${currentPlan.characters.map((actor) => `### ${actor.name}\n- Age / background: ${actor.age}; ${actor.background}\n- Face & body: ${actor.faceAndBody}\n- Voice: ${actor.voice}\n- Personality (draft): ${actor.personality}\n- Emotional arc (draft): ${actor.emotionalArc}\n- Relationships: ${actor.relationships.join('; ')}\n- Habit: ${actor.habit}\n- Why this role fits: ${actor.fit}\n- Bible lock: ${actor.lock}`).join('\n\n')}\n\n## Scenes\n${currentPlan.scenes.map((scene) => `### Scene ${scene.number}: ${scene.heading}\n**Mood:** ${scene.mood} · **Characters:** ${scene.characters.join(', ')}\n\n${scene.action}\n\n${scene.shots.map((shot) => `- ${shot.setup}: ${shot.angle}, ${shot.lens}, ${shot.movement}. ${shot.purpose}`).join('\n')}\n\n**Generation prompt:** ${scene.generationPrompt}\n\n**Sound:** ${scene.sound}`).join('\n\n')}\n\n## Locations\n${currentPlan.locations.map((location) => `- Scene ${location.scene}: ${location.scriptedLocation}, ${location.city}. ${location.why} Practical: ${location.practical}`).join('\n')}\n\n## Provenance\n${currentPlan.provenance.label}. ${currentPlan.provenance.standard}\n`;
+    const body = `# ${currentPlan.title}\n\n> ${currentPlan.provenance.label} · ${currentPlan.genre} · ${currentPlan.budget}\n\n${currentPlan.summary}\n\n## Character Bible\n${currentPlan.characters.map((actor) => `### ${actor.name}\n- Age / background: ${actor.age}; ${actor.background}\n- Face & body: ${actor.faceAndBody}\n- Voice: ${actor.voice}\n- Personality (draft): ${actor.personality}\n- Emotional arc (draft): ${actor.emotionalArc}\n- Relationships: ${actor.relationships.join('; ')}\n- Habit: ${actor.habit}\n- Why this role fits: ${actor.fit}\n- Bible lock: ${actor.lock}`).join('\n\n')}\n\n## Scenes\n${currentPlan.scenes.map((scene) => `### Scene ${scene.number}: ${scene.heading}\n**Mood:** ${scene.mood} · **Characters:** ${scene.characters.join(', ')}\n\n${scene.action}\n\n${scene.shots.map((shot) => `- ${shot.setup}: ${shot.angle}, ${shot.lens}, ${shot.movement}. ${shot.purpose}`).join('\n')}\n\n**Generation prompt:** ${scene.generationPrompt}\n\n**Sound:** ${scene.sound}`).join('\n\n')}\n\n## Locations\n${currentPlan.locations.map((location) => `- Scene ${location.scene}: ${location.scriptedLocation}, ${location.city}. ${location.why} Practical: ${location.practical}`).join('\n')}\n\n## Provenance\n${currentPlan.provenance.label}. ${currentPlan.provenance.standard}\n`;
     const blob = new Blob([body], { type: 'text/markdown;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -171,6 +216,9 @@
   const sample = `INT. OLD CAFE - NIGHT\nRain trails down the window. MAYA, 32, folds a paper napkin into smaller and smaller squares. ARUN enters, carrying a soaked canvas bag.\n\nMAYA\nYou came back.\n\nARUN\nI said I would. I just didn't say when.\n\nEXT. CAFE ALLEY - NIGHT\nMaya steps into the rain. Arun stays under the awning, watching her decide whether to turn around.`;
 
   scriptInput.addEventListener('input', updateCount);
+  form.addEventListener('input', scheduleDraftSave);
+  form.addEventListener('change', scheduleDraftSave);
+  saveDraftToggle.addEventListener('change', saveDraft);
   form.addEventListener('submit', submitPlan);
   document.querySelector('#sample-button').addEventListener('click', () => {
     if (!scriptInput.value || confirm('Replace the screenplay field with the sample scene?')) {
@@ -179,8 +227,10 @@
       document.querySelector('#genre').value = 'Drama';
       document.querySelector('#budget').value = 'Microbudget';
       updateCount();
+      scheduleDraftSave();
     }
   });
+  restoreDraft();
   document.querySelectorAll('.tab').forEach((tab) => tab.addEventListener('click', () => { activeTab = tab.dataset.tab; renderTab(); }));
   document.querySelector('#export-button').addEventListener('click', exportPlan);
   document.querySelector('#save-plan-button').addEventListener('click', () => withDatabaseFeedback(saveCurrentPlan));

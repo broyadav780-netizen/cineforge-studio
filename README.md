@@ -25,6 +25,8 @@ CineForge transforms screenplay text into a clear, editable production-planning 
 ### What it does
 
 - Parses common screenplay headings and uppercase character cues into ordered scenes and roles.
+- Labels the browser planner as heuristic and the provider-backed path as AI-assisted; provenance follows the mode actually used.
+- Offers an opt-in, removable browser draft for the title, inputs, notes, and screenplay text.
 - Creates original synthetic cast references with a fixed face, body, voice, and wardrobe lock per character.
 - Builds a per-scene plan with action, mood, lens, angle, movement, performance direction, sound notes, and a visual-generation prompt.
 - Suggests location matches and surfaces permit, sound, crowd, weather, and continuity checks for human verification.
@@ -140,7 +142,7 @@ render.yaml      Render Blueprint
 
 ## Engineering notes
 
-- No database is configured; screenplay data is processed per request and is not saved by the app.
+- No database is configured; submitted screenplay data is processed per request and is not saved by the app. Device drafts are saved only after the user opts in and can be removed by turning the option off.
 - The API applies an in-memory per-IP request limit and security headers. For a high-traffic or sensitive deployment, add durable rate limiting, authentication, and a reviewed data-retention policy.
 - The default planner uses transparent heuristic breakdowns. It does not claim that inferred personality, relationships, locations, or production logistics are verified facts.
 - A valid C2PA credential can only be attached to rendered media by the media-generation pipeline; CineForge produces planning text and does not claim signed provenance.

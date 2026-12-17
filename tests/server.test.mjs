@@ -48,7 +48,8 @@ test('plan endpoint returns scene, cast, location and provenance output', () => 
   assert.equal(body.plan.scenes.length, 1);
   assert.equal(body.plan.characters.length, 1);
   assert.equal(body.plan.locations.length, 1);
-  assert.ok(body.plan.provenance.label.includes('AI-GENERATED'));
+  assert.equal(body.plan.provenance.label, 'STRUCTURED HEURISTIC PRODUCTION PLAN');
+  assert.match(body.plan.provenance.standard, /no AI provider was called/);
 }));
 
 test('plan endpoint rejects invalid input and real-person imitation prompts', () => withServer(async (server) => {

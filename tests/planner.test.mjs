@@ -41,7 +41,8 @@ test('builds a complete, consistently locked plan with provenance', () => {
   assert.ok(plan.characters[0].relationships.some((relationship) => relationship.includes('ARUN')));
   assert.equal(plan.scenes[0].shots.length, 3);
   assert.ok(plan.scenes[0].generationPrompt.includes('AI-GENERATED'));
-  assert.ok(plan.provenance.standard.includes('C2PA not embedded'));
+  assert.equal(plan.provenance.label, 'STRUCTURED HEURISTIC PRODUCTION PLAN');
+  assert.match(plan.provenance.standard, /no AI provider was called/);
   assert.ok(plan.consistency.checks.some((item) => item.check === 'Synthetic cast identity'));
 });
 
@@ -77,6 +78,8 @@ test('merges AI output only into matching plan structure and keeps locks', async
   assert.equal(plan.characters[0].personality, 'Thoughtful, guarded, and curious.');
   assert.deepEqual(plan.characters[0].relationships, ['Shares a quiet history with ARUN.']);
   assert.deepEqual(plan.characters.map((actor) => actor.lock), baseline.characters.map((actor) => actor.lock));
+  assert.equal(plan.provenance.label, 'AI-ASSISTED PRODUCTION PLAN');
+  assert.match(plan.provenance.standard, /enriched by the server-configured AI provider/);
   assert.ok(plan.provenance.note.includes('sent to the server-configured AI provider'));
 });
 
